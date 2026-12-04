@@ -6,7 +6,7 @@ import base64
 import copy
 import logging
 import jsonschema
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, unquote
 from contextlib import contextmanager
 from redis.client import Redis
 from redis.sentinel import Sentinel
@@ -47,12 +47,14 @@ def get_valkey_client():
     url = urlparse(VALKEY_URL)
     query = parse_qs(url.query)
     if 'master_set' in query:
-        user, host = url.netloc.split("@")
-        password = user.split(":")[1]
+        username = unquote(url.username or '')
+        auth = {'password': unquote(url.password or '')}
+        if username:
+            auth['username'] = username
         sentinel = Sentinel(
-            [host.split(":")],
-            sentinel_kwargs={'password': password},
-            password=password,
+            [(url.hostname, url.port or 26379)],
+            sentinel_kwargs=dict(auth),
+            **auth,
         )
         return sentinel.master_for(query['master_set'][0], socket_timeout=1)
     return Redis.from_url(VALKEY_URL)

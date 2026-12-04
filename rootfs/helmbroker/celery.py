@@ -1,5 +1,5 @@
 import os
-from urllib.parse import urlparse, parse_qs, urlencode
+from urllib.parse import urlparse, parse_qs, urlencode, unquote
 from kombu import Exchange, Queue
 from celery import Celery
 from .config import VALKEY_URL
@@ -75,11 +75,16 @@ broker_transport_options = {"queue_order_strategy": "sorted", "visibility_timeou
 result_backend_transport_options = {}
 if 'master_set' in query:
     master_name = query.pop('master_set')[0]
-    password = url.netloc.split("@")[0].split(":")[1]
-    kwargs = {'sentinel_kwargs': {'password': password}, 'master_name': master_name}
+    username = unquote(url.username or '')
+    password = unquote(url.password or '')
+    sentinel_kwargs = {'password': password}
+    if username:
+        sentinel_kwargs['username'] = username
+    kwargs = {'sentinel_kwargs': sentinel_kwargs, 'master_name': master_name}
     broker_transport_options.update(kwargs)
     result_backend_transport_options.update(kwargs)
     VALKEY_URL = f"sentinel://{url.netloc}{url.path}?{urlencode(query)}"
+    app.conf.update(redis_username=username, redis_password=password)
 app.conf.update(
     broker_url=VALKEY_URL,
     result_backend=VALKEY_URL,

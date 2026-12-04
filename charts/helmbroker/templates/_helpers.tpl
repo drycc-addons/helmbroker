@@ -19,8 +19,13 @@ env:
     secretKeyRef:
       name: valkey-creds
       key: password
+- name: VALKEY_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: valkey-creds
+      key: username
 - name: HELMBROKER_VALKEY_URL
-  value: "redis://:$(VALKEY_PASSWORD)@drycc-valkey:26379/0?master_set=drycc"
+  value: "redis://$(VALKEY_USERNAME):$(VALKEY_PASSWORD)@drycc-valkey:26379/0?master_set=drycc"
 {{- end }}
 {{- range $key, $value := .Values.environment }}
 - name: {{ $key }}
