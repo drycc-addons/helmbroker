@@ -11,7 +11,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHART="$ROOT/charts/helmbroker/Chart.yaml"
 PIPELINE="$ROOT/.woodpecker/chart.yaml"
 
-EXPECTED_REPO='oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
+PUBLISH_REPO='oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
+DEPENDENCY_REPO='oci://$DRYCC_REGISTRY/drycc/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
 
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
@@ -27,11 +28,12 @@ grep -q 'repository: {{repository}}' "$CHART" \
 ! grep -q 'registry.drycc.cc/charts' "$CHART" \
   || fail "Chart.yaml still references the ownerless legacy project"
 
-# Publication and dependency substitution use the same owner-scoped project.
-grep -qF "helm push \$\${CI_REPO_NAME}-\$CHART_VERSION.tgz ${EXPECTED_REPO}" "$PIPELINE" \
+# Publication uses this repository's owner (drycc-addons), while the valkey
+# dependency resolves from its publisher's drycc project.
+grep -qF "helm push \$\${CI_REPO_NAME}-\$CHART_VERSION.tgz ${PUBLISH_REPO}" "$PIPELINE" \
   || fail "chart publication is not scoped to the repository owner"
-grep -qF "sed -i s#{{repository}}#${EXPECTED_REPO}#g" "$PIPELINE" \
-  || fail "the pipeline does not substitute {{repository}} with the owner project"
+grep -qF "sed -i s#{{repository}}#${DEPENDENCY_REPO}#g" "$PIPELINE" \
+  || fail "the pipeline does not resolve dependencies from the drycc project"
 grep -q 'helm package -u' "$PIPELINE" \
   || fail "the pipeline must resolve dependencies before packaging"
 
