@@ -84,7 +84,7 @@ class TestUtils(unittest.TestCase):
         not_allow_keys, required_keys = utils.verify_parameters(
             self.default_allow_parameters,
             {
-                "deployment.image.registry": "registry.drycc.cc",
+                "deployment.image.registry": "registry.mxcdp.com",
                 "deployment.image.repository": "drycc-addons/config-reloader",
                 "deployment.test1.test2": "test2",
                 "deployment.test1.test3.test4": "test4",

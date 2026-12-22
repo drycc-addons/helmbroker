@@ -12,7 +12,7 @@ CHART="$ROOT/charts/helmbroker/Chart.yaml"
 PIPELINE="$ROOT/.woodpecker/chart.yaml"
 
 PUBLISH_REPO='oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
-DEPENDENCY_REPO='oci://$DRYCC_REGISTRY/drycc/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
+DEPENDENCY_REPO='oci://$DEV_REGISTRY/drycc/$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)'
 
 fail() {
   printf 'FAIL: %s\n' "$1" >&2

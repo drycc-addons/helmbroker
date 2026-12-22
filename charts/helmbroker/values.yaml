@@ -1,6 +1,6 @@
 imageOrg: "drycc-addons"
 imageTag: "canary"
-imageRegistry: "registry.drycc.cc"
+imageRegistry: "registry.mxcdp.com"
 imagePullPolicy: "Always"
 
 
