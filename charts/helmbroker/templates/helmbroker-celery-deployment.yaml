@@ -5,7 +5,7 @@ metadata:
   labels:
     heritage: drycc
   annotations:
-    component.drycc.cc/version: {{ .Values.imageTag }}
+    component.drycc.dev/version: {{ .Values.imageTag }}
 spec:
   replicas: {{ .Values.celery.replicas }}
   strategy:
@@ -28,7 +28,7 @@ spec:
       serviceAccount: drycc-helmbroker
       initContainers:
         - name: drycc-helmbroker-celery-init
-          image: registry.drycc.cc/drycc/python-dev:latest
+          image: registry.drycc.dev/drycc/python-dev:latest
           imagePullPolicy: {{.Values.imagePullPolicy}}
           args:
           - netcat

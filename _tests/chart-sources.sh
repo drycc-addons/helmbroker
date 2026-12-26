@@ -21,11 +21,11 @@ fail() {
 
 # The library dependency is only published in the drycc project's stable
 # channel; the component dependency keeps the channel-substituted placeholder.
-grep -qF 'repository: oci://registry.drycc.cc/drycc/charts' "$CHART" \
+grep -qF 'repository: oci://registry.drycc.dev/drycc/charts' "$CHART" \
   || fail "the common dependency is not in the drycc Harbor project"
 grep -q 'repository: {{repository}}' "$CHART" \
   || fail "Chart.yaml must keep the {{repository}} placeholder for components"
-! grep -q 'registry.drycc.cc/charts' "$CHART" \
+! grep -q 'registry.drycc.dev/charts' "$CHART" \
   || fail "Chart.yaml still references the ownerless legacy project"
 
 # Publication uses this repository's owner (drycc-addons), while the valkey

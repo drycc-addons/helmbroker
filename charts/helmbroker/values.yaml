@@ -49,7 +49,7 @@ api:
     #   cpu: 100m
     #   memory: 30Mi
   nodeAffinityPreset:
-    key: "drycc.cc/node"
+    key: "drycc.dev/node"
     type: "soft"
     values:
       - "true"
@@ -72,7 +72,7 @@ celery:
     #   cpu: 100m
     #   memory: 30Mi
   nodeAffinityPreset:
-    key: "drycc.cc/node"
+    key: "drycc.dev/node"
     type: "soft"
     values:
       - "true"
